@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const browser = new URL('../dist/kostroma-afisha/browser/', import.meta.url);
+const browserDirectory = fileURLToPath(browser);
 const index = new URL('index.html', browser);
 const html = await readFile(index, 'utf8');
 await writeFile(index, html.replace('</body>', '  <script src="/register-pwa.js" defer></script>\n</body>'));
@@ -9,8 +12,7 @@ await writeFile(index, html.replace('</body>', '  <script src="/register-pwa.js"
 const worker = await readFile(new URL('service-worker.js', import.meta.url), 'utf8');
 const files = (await readdir(browser, { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile())
-  .map(entry => entry.parentPath.slice(decodeURIComponent(browser.pathname).length) + '/' + entry.name)
-  .map(path => path.replace(/^\//, ''))
+  .map(entry => relative(browserDirectory, join(entry.parentPath, entry.name)).split(sep).join('/'))
   .filter(path => path !== 'sw.js' && !path.endsWith('.map'))
   .sort();
 
