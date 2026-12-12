@@ -1,0 +1,68 @@
+<div class="shell">
+  @if (!savedOnly()) {
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span> Самостоятельные прогулки</p>
+        <h1 id="hero-title">Кострома<br><em>пешком</em></h1>
+        <p>От торговых рядов до Волги. Выбери, куда пойти, и отмечай по пути места, где уже побывал.</p>
+        <a class="button primary" href="#walks" (click)="jumpToCatalog($event)">Выбрать маршрут <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-photo">
+        <img src="images/kostroma.webp" alt="Пожарная каланча на Сусанинской площади" width="1400" height="933" fetchpriority="high">
+        <figcaption><span aria-hidden="true">●</span> Сусанинская площадь</figcaption>
+      </figure>
+    </section>
+  }
+  <section id="walks" class="interior" aria-labelledby="listing-title">
+    @if (savedOnly()) {
+      <h1 id="listing-title" tabindex="-1">Избранные маршруты</h1>
+    } @else {
+      <div class="section-heading">
+        <h2 id="listing-title" tabindex="-1">Каталог маршрутов</h2>
+      </div>
+      <div class="listing-filters">
+        <div class="walk-search-row">
+          <catalog-search placeholder="Название маршрута или остановка"></catalog-search>
+          <label class="time-filter"><input type="checkbox" [checked]="shortOnly()" (change)="toggleShort()"> До 40 мин</label>
+        </div>
+        <div class="filters" role="group" aria-label="Темы маршрутов">
+          <button type="button" [attr.aria-pressed]="theme() === ''" (click)="chooseTheme('')">Все маршруты</button>
+          @for (item of themes; track item) {
+            <button type="button" [attr.aria-pressed]="theme() === item" (click)="chooseTheme(item)">{{ item }}</button>
+          }
+        </div>
+      </div>
+      <div class="catalog-status">
+        <p id="catalog-search-summary" class="catalog-search-summary" tabindex="-1" aria-live="polite">
+          @if (ui.query(); as query) { <span>По запросу <strong>«{{ query }}»</strong></span> }
+          <span>Маршрутов найдено: {{ results().length }}</span>
+        </p>
+        @if (hasFilters()) { <button class="catalog-text-action" type="button" (click)="resetFilters()">Снять фильтры</button> }
+      </div>
+    }
+    @if (results().length) {
+      <div id="catalog-results" class="catalog-results" role="region" tabindex="-1"
+          [attr.aria-label]="'Результаты, страница ' + page() + ' из ' + pageCount()">
+        <catalog-display></catalog-display>
+        <div class="walk-grid" [class.catalog-list]="ui.layout() === 'list'">
+          @for (walk of visible(); track walk.id) {
+            <walk-card [walk]="walk" [returnTo]="savedOnly() ? '/favorites' : '/'"></walk-card>
+          }
+        </div>
+        <catalog-pagination [page]="page()" [pages]="pageCount()" (change)="changePage($event)"></catalog-pagination>
+      </div>
+    } @else if (savedOnly()) {
+      <div class="empty">
+        <p>Здесь появятся маршруты, отмеченные звёздочкой.</p>
+        <a class="button primary" routerLink="/">Смотреть маршруты</a>
+      </div>
+    } @else {
+      <div class="empty">
+        <p>Попробуй более короткий запрос или сними фильтры.</p>
+        @if (ui.query()) {
+          <button class="button primary" type="button" (click)="clearSearch()">Очистить запрос</button>
+        }
+      </div>
+    }
+  </section>
+</div>

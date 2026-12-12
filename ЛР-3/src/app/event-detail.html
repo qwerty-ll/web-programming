@@ -1,0 +1,43 @@
+<section class="shell interior">
+  <button class="back-link detail-back" type="button" (click)="ui.back()">← Назад</button>
+  @if (event(); as item) {
+    <div class="detail-layout">
+      <img class="detail-image" [class.poster-image]="item.poster" [src]="'images/' + item.image" alt="" width="800" height="500">
+      <article class="detail-content">
+        <span class="category-label" [attr.data-category]="item.category">{{ item.category }}</span>
+        <h1 id="detail-title" tabindex="-1">{{ item.title }}</h1>
+        <dl class="detail-meta">
+          <div><dt><app-icon name="calendar"></app-icon> Дата</dt><dd><time [attr.datetime]="(item.endDate ?? item.date)">{{ formatDate(item) }}</time></dd></div>
+          @if (item.time; as time) {
+            <div><dt><app-icon name="clock"></app-icon> Начало</dt><dd><time [attr.datetime]="time">{{ time }}</time></dd></div>
+          }
+          <div><dt><app-icon name="ticket"></app-icon> Стоимость</dt><dd>{{ formatPrice(item.price) }}</dd></div>
+          <div><dt><app-icon name="pin"></app-icon> Место</dt><dd>{{ item.venue }}<small>{{ item.address }}</small></dd></div>
+        </dl>
+        <h2>О событии</h2>
+        <p>{{ item.description }}</p>
+        <div class="detail-actions">
+          <button class="button button-dark" type="button" (click)="plans.toggle(item.id)">
+            <app-icon name="bookmark"></app-icon>
+            {{ plans.has(item.id) ? 'Убрать из моих планов' : 'Добавить в мои планы' }}
+          </button>
+          <a class="button button-light" [href]="item.tickets ?? item.source" target="_blank" rel="noopener">
+            {{ item.tickets ? 'Билеты и наличие мест' : 'На сайт события' }}
+          </a>
+        </div>
+        <p class="detail-note">
+          <a [href]="item.source" target="_blank" rel="noopener">{{ item.imageSource ? 'Источник расписания' : 'Источник расписания и изображения' }}</a>
+          @if (item.imageSource; as imageSource) {
+            · <a [href]="imageSource" target="_blank" rel="noopener">Фото филармонии</a>
+          }
+        </p>
+      </article>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h1 id="detail-title" tabindex="-1">Событие не найдено</h1>
+      <p>Выберите другое событие в афише.</p>
+      <a class="button button-dark" routerLink="/">К событиям</a>
+    </div>
+  }
+</section>

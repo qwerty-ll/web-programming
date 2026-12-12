@@ -1,0 +1,103 @@
+<div class="shell">
+  @if (!savedOnly()) {
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-location"><app-icon name="pin"></app-icon> Кострома</p>
+        <h1 id="hero-title">Куда пойти<br>в&nbsp;Костроме<span>?</span></h1>
+        <p class="hero-description">Концерты, спектакли, выставки и цирковые программы.</p>
+        <a class="button button-dark" href="#events" (click)="jumpToCatalog($event)">Выбрать событие</a>
+      </div>
+      <img class="hero-image" src="images/kostroma.webp" alt="Пожарная каланча на Сусанинской площади" fetchpriority="high">
+    </section>
+
+    <section id="events" class="events-section" aria-labelledby="events-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="events-title" tabindex="-1">Каталог событий</h2>
+          <p>Подборка за 20–30 ноября 2026 года.</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="filter-row">
+          <catalog-search placeholder="Название, площадка или категория"></catalog-search>
+          <div class="dates" role="group" aria-label="Фильтры по дате">
+            <button class="chip" type="button" [attr.aria-pressed]="range() === 'all' && !date()"
+              (click)="chooseRange('all')">Все даты</button>
+            <button class="chip" type="button" [attr.aria-pressed]="range() === 'weekend'"
+              (click)="chooseRange('weekend')">21–22 ноября</button>
+            <label class="date-field">
+              <span>Дата</span>
+              <input #dateInput type="date" [min]="period.start" [max]="period.end" [value]="date()" (change)="chooseDate(dateInput.value)">
+            </label>
+          </div>
+        </div>
+
+        <div class="category-filters" role="group" aria-label="Категории событий">
+          <button class="chip category-chip" type="button" [attr.aria-pressed]="category() === ''"
+            (click)="chooseCategory('')">Все события</button>
+          @for (item of categories; track item) {
+            <button class="chip category-chip" type="button" [attr.aria-pressed]="category() === item"
+              (click)="chooseCategory(item)">{{ item }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="catalog-status">
+        <p id="catalog-search-summary" class="catalog-search-summary" tabindex="-1" aria-live="polite">
+          @if (ui.query(); as query) { <span>По запросу <strong>«{{ query }}»</strong></span> }
+          <span>Событий найдено: {{ results().length }}</span>
+        </p>
+        @if (hasFilters()) { <button class="catalog-text-action" type="button" (click)="resetFilters()">Снять фильтры</button> }
+      </div>
+      @if (results().length) {
+        <div id="catalog-results" class="catalog-results" role="region" tabindex="-1"
+          [attr.aria-label]="'Результаты, страница ' + page() + ' из ' + pageCount()">
+          <catalog-display></catalog-display>
+          <div class="event-grid" [class.catalog-list]="ui.layout() === 'list'">
+            @for (event of visible(); track event.id) {
+              <event-card [event]="event" [returnTo]="savedOnly() ? '/plans' : '/'"></event-card>
+            }
+          </div>
+          <catalog-pagination [page]="page()" [pages]="pageCount()" (change)="changePage($event)"></catalog-pagination>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <h3>Событий не найдено</h3>
+          <p>Попробуйте более короткий запрос или снимите фильтры.</p>
+          @if (ui.query()) {
+            <button class="button button-dark" type="button" (click)="clearSearch()">Очистить запрос</button>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="interior" aria-labelledby="plans-title">
+      <div class="section-heading">
+        <div>
+          <h1 id="plans-title" tabindex="-1">Мои планы</h1>
+          <p>Здесь собраны события, которые вы сохранили.</p>
+        </div>
+      </div>
+      @if (results().length) {
+        <div id="catalog-results" class="catalog-results" role="region" tabindex="-1"
+          [attr.aria-label]="'Результаты, страница ' + page() + ' из ' + pageCount()">
+          <catalog-display></catalog-display>
+          <div class="event-grid" [class.catalog-list]="ui.layout() === 'list'">
+            @for (event of visible(); track event.id) {
+              <event-card [event]="event" [returnTo]="savedOnly() ? '/plans' : '/'"></event-card>
+            }
+          </div>
+          <catalog-pagination [page]="page()" [pages]="pageCount()" (change)="changePage($event)"></catalog-pagination>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <app-icon name="bookmark"></app-icon>
+          <h2>Пока нет сохранённых событий</h2>
+          <p>Нажмите на закладку в карточке события, чтобы добавить его сюда.</p>
+          <a class="button button-dark" routerLink="/">К событиям</a>
+        </div>
+      }
+    </section>
+  }
+</div>

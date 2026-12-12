@@ -1,0 +1,41 @@
+<section class="shell interior">
+  <button class="back detail-back" type="button" (click)="ui.back()">← Назад</button>
+  @if (walk(); as item) {
+    @let completed = progress.count(item.id);
+    <article class="detail">
+      <div class="detail-intro" [attr.data-theme]="item.theme">
+        <span class="theme">{{ item.theme }}</span>
+        <h1 id="detail-title" tabindex="-1">{{ item.title }}</h1>
+        <p>{{ item.summary }}</p>
+        <p class="duration">≈ {{ item.duration }} мин без посещения музеев</p>
+        <button class="button outline" type="button" [attr.aria-pressed]="favorites.has(item.id)" (click)="favorites.toggle(item.id)">
+          {{ favorites.has(item.id) ? 'Убрать из избранного' : 'В избранное' }}
+        </button>
+      </div>
+      <div class="detail-stops">
+        <div class="progress-header">
+          <h2>Остановки</h2>
+          <span class="completion" aria-live="polite">{{ completed === item.stops.length ? 'Маршрут пройден' : completed + ' из ' + item.stops.length }}</span>
+        </div>
+        <progress [value]="completed" [max]="item.stops.length" aria-label="Прогресс прогулки"></progress>
+        <p class="stop-hint">Нажми на остановку, чтобы отметить её.</p>
+        <ol #stopsList class="stops">
+          @for (stop of item.stops; track stop.name) {
+            <li [class.visited]="progress.has(item.id, stop.name)">
+              <button class="stop-toggle" type="button" [attr.aria-pressed]="progress.has(item.id, stop.name)"
+                [attr.aria-label]="stop.name" [attr.aria-describedby]="'stop-note-' + $index" (click)="progress.toggle(item.id, stop.name)">
+                <span class="stop-step" aria-hidden="true">{{ progress.has(item.id, stop.name) ? '✓' : $index + 1 }}</span>
+                <span class="stop-copy"><strong>{{ stop.name }}</strong><span [id]="'stop-note-' + $index">{{ stop.note }}</span></span>
+              </button>
+            </li>
+          }
+        </ol>
+        @if (completed) {
+          <button class="reset" type="button" (click)="progress.reset(item.id); stopsList.querySelector('button')?.focus()">Сбросить отметки</button>
+        }
+      </div>
+    </article>
+  } @else {
+    <h1 id="detail-title" tabindex="-1">Маршрут не найден</h1>
+  }
+</section>
